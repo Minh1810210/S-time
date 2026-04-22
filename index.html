@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trạm Ôn Tập Lịch Sử 10 - HK2</title>
+    <!-- Nhúng Tailwind CSS để làm đẹp giao diện -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Nhúng FontAwesome để lấy icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Hiệu ứng chuyển cảnh mượt mà */
+        .fade-in { animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Tùy chỉnh thanh cuộn cho đẹp */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1e293b; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-900 flex items-center justify-center p-4 font-sans text-slate-100">
+
+    <div id="app" class="max-w-2xl w-full bg-slate-800 rounded-2xl shadow-2xl overflow-hidden border border-slate-700 flex flex-col min-h-[500px]">
+        <!-- Giao diện sẽ được Javascript tự động "bơm" vào đây -->
+    </div>
+
+    <script>
+        // --- KHO DỮ LIỆU ĐÃ ĐƯỢC CHUẨN HÓA VÀ NÂNG CẤP TƯ DUY ---
+
+        const baseMcqs = [
+            { q: "Sử thi của người Chăm-pa chịu ảnh hưởng của nền văn minh nào?", options: ["Thần thoại Ấn Độ", "Sử thi Ai Cập", "Thần thoại Hy Lạp", "Sử thi Trung Hoa"], correct: 0, exp: "Chuẩn! Văn hóa Chăm-pa thấm đẫm ảnh hưởng từ Ấn Độ." },
+            { q: "Văn minh Chăm-pa bắt nguồn từ nền văn hóa nào sau đây?", options: ["Văn hóa Đông Sơn", "Văn hóa Óc Eo", "Văn hóa Hạ Long", "Văn hóa Sa Huỳnh"], correct: 3, exp: "Đúng. Sa Huỳnh là cội nguồn của Chăm-pa ở miền Trung." },
+            { q: "Kiến trúc nghệ thuật nào sau đây KHÔNG thuộc văn minh Chăm-pa?", options: ["Phật viện Đông Dương", "Tháp Bánh Ít", "Tháp Báo Thiên", "Thánh địa Mỹ Sơn"], correct: 2, exp: "Tháp Báo Thiên là của Đại Việt (nằm trong An Nam tứ đại khí) nhé!" },
+            { q: "Nội dung nào KHÔNG phản ánh đúng đời sống kinh tế của cư dân Chăm-pa?", options: ["Nông nghiệp trồng lúa phát triển", "Thủ công nghiệp phát triển đa dạng", "Buôn bán bằng đường biển phát triển", "Công nghiệp phát triển mạnh mẽ"], correct: 3, exp: "Thời cổ đại lấy đâu ra công nghiệp hả bạn? Chỉ có thủ công nghiệp thôi!" },
+            { q: "Tổ chức xã hội của người Chăm được phân chia theo yếu tố nào?", options: ["Tộc người và tín ngưỡng", "Tín ngưỡng và tôn giáo", "Lãnh thổ và tộc người", "Địa hình và địa bàn cư trú"], correct: 3, exp: "Phân chia theo 3 trục: Cảng - Thành - Trung tâm tôn giáo dựa trên địa hình." },
+            { q: "Đặc điểm nổi bật trong quá trình tiếp thu văn hóa Ấn Độ của nền văn minh Chăm-pa là gì?", options: ["Tiếp thu mạnh mẽ, sâu sắc trên hầu hết các lĩnh vực", "Chỉ giới hạn tiếp thu trong lĩnh vực điêu khắc", "Tiếp nhận thụ động, sao chép nguyên bản", "Chủ yếu tiếp nhận yếu tố chính trị"], correct: 0, exp: "Họ tiếp thu rất toàn diện từ chính trị, tôn giáo đến nghệ thuật." },
+            { q: "Thông qua tác phẩm điêu khắc, người Chăm xưa chủ yếu muốn truyền tải tư tưởng nào?", options: ["Tôn vinh vẻ đẹp thiên nhiên", "Ghi chép sự kiện lịch sử", "Quá trình chinh phục tự nhiên", "Thể hiện niềm tin tôn giáo và thần thoại Hin-đu giáo"], correct: 3, exp: "Điêu khắc Chăm luôn gắn liền với tôn giáo (đặc biệt là Ấn Độ giáo)." },
+            { q: "Các hình tượng điêu khắc bò thần Nan-đin, chim thần Ga-ru-đa có nguồn gốc từ đâu?", options: ["Truyền thuyết dân gian bản địa", "Hệ thống thần thoại và tôn giáo Ấn Độ", "Tín ngưỡng Đông Nam Á hải đảo", "Sáng tạo hoàn toàn của nghệ nhân"], correct: 1, exp: "Đây đều là các linh vật nổi tiếng trong thần thoại Ấn Độ." },
+            { q: "Văn học chữ Nôm ra đời có ý nghĩa nào sau đây?", options: ["Sự phát triển thời Lý-Trần", "Vai trò của văn hóa Ấn Độ", "Thể hiện sự sáng tạo, tiếp biến văn hóa của người Việt", "Ảnh hưởng của Công giáo"], correct: 2, exp: "Lấy chữ Hán làm nền nhưng sáng tạo ra chữ viết riêng cho tiếng Việt." },
+            { q: "Nghi lễ nhà vua phong kiến Đại Việt đích thân xuống ruộng cày đầu năm gọi là gì?", options: ["Lễ cày tịch điền", "Lễ hội chọn trâu", "Lễ Nam Giao", "Lễ tế Xã Tắc"], correct: 0, exp: "Lễ Tịch điền - vua cày ruộng để khuyến khích nhân dân làm nông." },
+            { q: "Câu nói 'Phải khoan thư sức dân để làm kế sâu rễ, bền gốc' thể hiện tư tưởng nào?", options: ["Lấy dân làm gốc", "Tôn sư trọng đạo", "Coi trọng hiền tài", "Trung quân ái quốc"], correct: 0, exp: "'Khoan thư sức dân' chính là tư tưởng thân dân, lấy dân làm gốc." },
+            { q: "Nội dung nào KHÔNG PHẢI là cơ sở hình thành nền văn minh Đại Việt?", options: ["Cội nguồn từ văn minh cổ xưa (Văn Lang - Âu Lạc)", "Tiếp thu chọn lọc văn minh bên ngoài", "Nho giáo là tư tưởng chính thống suốt các triều đại", "Quá trình đấu tranh giữ độc lập"], correct: 2, exp: "Sai vì thời Lý - Trần, Phật giáo mới là quốc giáo, không phải Nho giáo." },
+            { q: "Văn minh Đại Việt KHÔNG mang ý nghĩa nào sau đây?", options: ["Thể hiện sức sáng tạo của nhân dân", "Chứng minh sự phát triển vượt bậc", "Tạo sức mạnh chống ngoại xâm", "Là nền tảng để VN sánh ngang với các cường quốc thế giới"], correct: 3, exp: "Câu D chém gió hơi quá đà rồi. Lúc đó ta mạnh nhưng chưa xưng bá thế giới." },
+            { q: "Ở Đại Việt, tư tưởng nào là tiêu chuẩn đạo đức cao nhất để đánh giá con người?", options: ["Yêu nước, thương dân", "Nhân nghĩa, đoàn kết", "Yêu chuộng hòa bình", "Tương thân tương ái"], correct: 0, exp: "Yêu nước thương dân là chuẩn mực số 1 thời Đại Việt." },
+            { q: "Thành nhà Hồ (Thanh Hóa) có ý nghĩa như thế nào về mặt quân sự?", options: ["Thúc đẩy kinh tế hàng hóa", "Xác lập quyền lực nhà Hồ", "Là cứ điểm phòng thủ bằng đá củng cố tiềm lực quốc phòng", "Thể hiện nghệ thuật điêu khắc"], correct: 2, exp: "Nó là pháo đài bằng đá siêu kiên cố để chống giặc ngoại xâm." },
+            { q: "Việc nhà nước Đại Việt đặt chức quan Hà đê sứ cho thấy điều gì?", options: ["Chú trọng đảm bảo diện tích ruộng", "Nhiều người đỗ đạt nên thêm chức", "Có cơ quan nghiên cứu thủy lợi và quản lý đê điều", "Lũ lụt là vấn đề sống còn"], correct: 2, exp: "Hà đê sứ là quan chuyên lo đê điều, thủy lợi bảo vệ mùa màng." },
+            { q: "Cộng đồng 54 dân tộc anh em trên đất nước Việt Nam được phân chia dựa trên cơ sở nào?", options: ["Dân số và ngữ hệ", "Ngữ hệ và trình độ", "Dân số và trình độ", "Ngữ hệ và địa bàn"], correct: 0, exp: "Phân chia theo 2 tiêu chí chính: Quy mô dân số và Ngữ hệ (5 ngữ hệ)." },
+            { q: "Cộng đồng 54 dân tộc anh em ở Việt Nam KHÔNG có điểm chung nào sau đây?", options: ["Cùng chung một tôn giáo", "Tiếng Việt là ngôn ngữ chính", "Tín ngưỡng thờ cúng tổ tiên", "Truyền thống yêu nước, đoàn kết"], correct: 0, exp: "Mỗi dân tộc có tín ngưỡng, tôn giáo riêng, không hề chung 1 tôn giáo." },
+            { q: "Khăn Piêu – sản phẩm thổ cẩm nổi tiếng, làm thủ công là của dân tộc nào?", options: ["Hoa", "Thái", "Kinh", "Ê-đê"], correct: 1, exp: "Khăn Piêu rực rỡ là nét văn hóa tự hào của phụ nữ Thái." },
+            { q: "Hoạt động sản xuất của hầu hết các dân tộc ở Việt Nam là gì?", options: ["Thương nghiệp đường biển là chính", "Nông nghiệp bổ trợ thủ công nghiệp", "Kết hợp trồng trọt với chăn nuôi gia súc, gia cầm", "Chăn nuôi là chủ đạo"], correct: 2, exp: "Trồng trọt (nông/nương rẫy) kết hợp chăn nuôi là mô hình chung." },
+            { q: "Nhận định nào KHÔNG đúng về trang phục của các dân tộc ở Việt Nam?", options: ["Chủ yếu vay mượn từ bên ngoài", "Phong phú về hoa văn trang trí", "Đa dạng kiểu dáng màu sắc", "Thể hiện tập quán mỗi dân tộc"], correct: 0, exp: "Trang phục dân tộc là bản sắc sáng tạo riêng, không vay mượn." },
+            { q: "Cách thức ăn, mặc, làm nhà ở của các dân tộc ở Việt Nam đa dạng là do sự khác nhau về?", options: ["Tư duy", "Điều kiện tự nhiên", "Thẩm mỹ", "Đặc điểm nhân chủng"], correct: 1, exp: "Sống ở đồng bằng khác với sống ở miền núi. Môi trường quyết định thói quen." },
+            { q: "Nội dung nào KHÔNG phản ánh đúng vai trò của lễ hội đối với các dân tộc?", options: ["Bày tỏ lòng biết ơn thần linh", "Là cơ sở vật chất tạo nên kinh tế", "Giữ gìn bản sắc văn hóa", "Thắt chặt tình đoàn kết"], correct: 1, exp: "Lễ hội thuộc về 'tinh thần', không phải 'cơ sở vật chất' kinh tế nhé." },
+            { q: "Nét đặc trưng mang tính truyền thống của cộng đồng các dân tộc VN là gì?", options: ["Mỗi làng có 1 đền Thành Hoàng", "Thờ cúng tổ tiên và người có công", "Hàng tuần đều có lễ tết", "Tất cả đều theo Phật giáo"], correct: 1, exp: "Đạo lý 'Uống nước nhớ nguồn', thờ cúng tổ tiên là truyền thống cốt lõi." }
+        ];
+
+        const baseTrueFalse = [
+            // CÁC CÂU GÀI BẪY LOGIC MỚI
+            { text: "Từ góc độ địa lí học, địa hình bị chia cắt bởi nhiều đèo núi lan sát biển là nguyên nhân duy nhất khiến Vương quốc Chăm-pa phát triển mạnh thương mại đường biển.", isTrue: false, exp: "Sai! Địa hình chỉ là một yếu tố. Yếu tố quan trọng khác là Chăm-pa nằm trên trục hàng hải quốc tế kết nối Ấn Độ - Trung Hoa, cộng với việc họ sở hữu các vịnh cảng nước sâu rất tốt (như Thị Nại)." },
+            { text: "Trong xã hội phong kiến, luật pháp thường bảo vệ tuyệt đối quyền lợi của nam giới. Tuy nhiên, Quốc triều hình luật (Luật Hồng Đức) thời Lê Sơ đã phá vỡ hoàn toàn nguyên tắc này khi đặt nữ giới lên ngang hàng với nam giới về mọi mặt.", isTrue: false, exp: "Bẫy từ vựng 'hoàn toàn' và 'mọi mặt'. Luật Hồng Đức CÓ bảo vệ một số quyền của phụ nữ (như quyền thừa kế tài sản), điều này rất tiến bộ. Nhưng nó vẫn là luật phong kiến (dựa trên Nho giáo), nam giới vẫn giữ vai trò thống trị, không hề 'ngang hàng về mọi mặt'." },
+            { text: "Dù Phật giáo là Quốc giáo thời Lý - Trần, nhưng triều đình vẫn tổ chức các kì thi Nho học (Văn miếu, Quốc tử giám) để tuyển chọn nhân tài.", isTrue: true, exp: "Đúng! Thời Lý-Trần, Phật giáo cực thịnh nhưng để quản lý nhà nước, vua vẫn cần Nho giáo. Việc lập Quốc Tử Giám (1076) và mở khoa thi minh chứng cho sự linh hoạt trong tư tưởng trị quốc (Tam giáo đồng nguyên)." },
+            { text: "Sự phân bố cư dân 54 dân tộc ở Việt Nam mang tính chất tĩnh tại, tức là tộc người nào cư trú ở đâu từ xa xưa thì đến nay vẫn chỉ định cư khép kín ở vùng đó.", isTrue: false, exp: "Sai! Đặc điểm cư trú của các dân tộc Việt Nam là 'vừa tập trung, vừa ĐAN XEN'. Trong lịch sử và hiện tại, có sự di cư, giao lưu văn hóa liên tục giữa các vùng miền, không hề tĩnh tại hay khép kín." },
+            
+            // CÁC CÂU NỀN TẢNG
+            { text: "Việc nhà Trần lập các chức quan như Hà đê sứ, Khuyến nông sứ chứng tỏ nhà nước rất chú trọng bảo vệ diện tích canh tác.", isTrue: true, exp: "Chuẩn luôn! Đây là bằng chứng thép cho thấy tầm nhìn chiến lược về nông nghiệp của nhà Trần để bảo vệ mùa màng khỏi lũ lụt." },
+            { text: "Chức quan Hà đê sứ được nhà nước Đại Việt lập ra chủ yếu để quản lý hoạt động buôn bán đường biển.", isTrue: false, exp: "Sai bét! 'Hà' là sông, 'đê' là đê điều. Chức này chuyên lo trị thủy, đắp đê phòng lụt, không liên quan buôn bán." },
+            { text: "Vương quốc Lâm Ấp là tiền thân của nhà nước Chăm-pa.", isTrue: true, exp: "Năm 192, Khu Liên lập ra Lâm Ấp, sau này là Chăm-pa." },
+            { text: "Chữ Quốc ngữ của Việt Nam bắt nguồn từ chữ Phạn của Ấn Độ.", isTrue: false, exp: "Chữ Quốc ngữ bắt nguồn từ hệ chữ cái La-tinh, chữ Chăm cổ mới mượn chữ Phạn." },
+            { text: "An Nam tứ đại khí thời Đại Việt bao gồm 4 loại vũ khí chiến đấu siêu việt.", isTrue: false, exp: "Lại là cú lừa! Tứ đại khí là 4 bảo vật bằng đồng: Tháp, Chuông, Vạc, Tượng Phật." },
+            { text: "Dân tộc Kinh chiếm đa số (hơn 85%) trong cơ cấu dân số Việt Nam.", isTrue: true, exp: "Số liệu chuẩn SGK (85.32%)." },
+            { text: "Hình thư (nhà Lý) là bộ luật thành văn đầu tiên của quốc gia Đại Việt.", isTrue: true, exp: "Đúng. Ban hành năm 1042, đánh dấu bước ngoặt pháp luật Đại Việt." },
+            { text: "Lễ Tịch điền là một lễ hội do nông dân tự tổ chức để cầu mưa thuận gió hòa.", isTrue: false, exp: "Sai. Lễ Tịch điền do Vua đích thân xuống ruộng cày để làm gương và khuyến nông." }
+        ];
+
+        const essayQuestions = [
+            { 
+                q: "💡 BÀI TOÁN TƯ TƯỞNG: Thời Lý-Trần, Phật giáo là Quốc giáo. Nhưng đến thời Lê Sơ, vua Lê Thánh Tông lại dẹp Phật giáo sang một bên, đưa Nho giáo lên vị trí độc tôn. Hãy tư duy xem: Tại sao cùng là các triều đại Đại Việt mà lại có sự 'quay xe' về mặt hệ tư tưởng quản lý đất nước như vậy?", 
+                ans: "Mấu chốt nằm ở NHU CẦU QUẢN LÝ NHÀ NƯỚC: \n- Triều Lê Sơ muốn xây dựng một mô hình 'Quân chủ chuyên chế trung ương tập quyền' cao độ (mọi quyền lực dồn hết vào tay vua).\n- Nho giáo với hạt nhân là chữ 'Trung' (Trung quân ái quốc) và duy trì trật tự đẳng cấp nghiêm ngặt (Vua - Tôi, Cha - Con) là CÔNG CỤ HOÀN HẢO để quản lý xã hội và đào tạo quan lại trung thành tuyệt đối.\n- Trong khi đó, Phật giáo thiên về từ bi, bình đẳng, không phù hợp để làm công cụ cai trị hà khắc." 
+            },
+            { 
+                q: "💡 BÀI TOÁN QUÂN SỰ - VẬT LÝ: Thành nhà Hồ (Thanh Hóa) là một kì tích về kĩ thuật kiến trúc khi được xếp bằng những khối đá khổng lồ (có khối nặng 15-20 tấn) không cần chất kết dính. Nhưng chỉ sau 7 năm tồn tại, triều Hồ và cả tòa thành kiên cố này đã thất thủ trước quân Minh. Từ sự kiện này, theo bạn, vũ khí phòng thủ mạnh nhất của một quốc gia là gì? (Liên hệ tư tưởng 'Khoan thư sức dân').", 
+                ans: "Vũ khí phòng thủ mạnh nhất không phải là thành cao hào sâu, mà là LÒNG DÂN (sức mạnh đại đoàn kết dân tộc).\n- Kĩ thuật xây thành bằng đá tảng cho thấy tư duy phòng thủ quân sự đỉnh cao chống lại hỏa lực mạnh thời bấy giờ.\n- BÀI HỌC KINH NGHIỆM: Hồ Quý Ly cải cách vội vã, làm mất lòng dân. Khi giặc đến, 'Nhân tâm oán thán', không ai giúp sức chống giặc. Điều này làm sáng tỏ tư tưởng 'Khoan thư sức dân để làm kế sâu rễ bền gốc' (lo cho dân no ấm để dân tin và bảo vệ triều đình) của Trần Quốc Tuấn mới là thượng sách giữ nước." 
+            },
+            { 
+                q: "💡 BÀI TOÁN KINH TẾ: Hãy đọc kĩ sự kiện sau: 'Hằng năm, vào đầu xuân, các vua thời Tiền Lê, Lý, Trần đều tự mình xuống ruộng cày trong Lễ Tịch Điền; đồng thời nhà nước cũng lập ra chức quan Hà đê sứ'. Theo bạn, đằng sau những hành động mang tính biểu tượng và quản lý này là chiến lược an ninh cốt lõi nào của nhà nước Đại Việt?", 
+                ans: "Chiến lược AN NINH LƯƠNG THỰC (Phi nông bất ổn).\n- Đại Việt là quốc gia lấy nông nghiệp lúa nước làm nền tảng sinh tồn. Lúa nước phụ thuộc rất nhiều vào tự nhiên (đặc biệt là lũ lụt ở hệ thống sông Hồng, sông Mã).\n- Việc Vua tự cày ruộng: Mang tính biểu tượng để khuyến khích toàn dân hăng say sản xuất.\n- Việc lập chức Hà đê sứ, Khuyến nông sứ: Mang tính thực tiễn, chuyên biệt hóa bộ máy quản lý đê điều, trị thủy. Giữ được đê là giữ được lúa, dân no thì nước mới đủ nguồn lực kinh tế và quân sự." 
+            },
+            { 
+                q: "💡 BÀI TOÁN TIẾP BIẾN VĂN HÓA: Cư dân Chăm-pa đã 'mượn' rất nhiều thứ từ Ấn Độ (chữ Phạn, tôn giáo, thần thoại). Nhưng hãy phân tích xem họ đã 'Tiếp biến' (tiếp thu và biến đổi) những yếu tố đó như thế nào để tạo ra bản sắc riêng, thay vì chỉ là một bản sao chép thụ động?", 
+                ans: "Họ biến yếu tố ngoại lai thành bản sắc của mình thông qua TÍNH SÁNG TẠO:\n- Về chữ viết: Họ không dùng y nguyên chữ Phạn để viết tiếng Chăm, mà dùng hệ chữ Phạn làm 'nguyên liệu' để sáng tạo ra hệ chữ viết riêng (chữ A-kha Ha-y-áp, sau này là A-kha Thơ-ra).\n- Về tôn giáo & kiến trúc: Họ tiếp thu Ấn Độ giáo, nhưng khi xây tháp (như Thánh địa Mỹ Sơn), họ không xây bằng đá khối giống Ấn Độ, mà xây bằng GẠCH NUNG với kĩ thuật kết dính vô hình bí ẩn. Hình tượng điêu khắc cũng mang những nét phồn thực bản địa đặc trưng, không bị trộn lẫn." 
+            },
+            { 
+                q: "💡 BÀI TOÁN GIÁO DỤC: Năm 1484, Vua Lê Thánh Tông ra lệnh dựng Bia Tiến Sĩ ở Văn Miếu - Quốc Tử Giám để khắc tên những người thi đỗ. Theo tư duy quản lý nhân sự, hành động này mang lại lợi ích kép gì cho triều đình phong kiến?", 
+                ans: "Lợi ích kép: KHÍCH LỆ và RÀNG BUỘC.\n1. Khích lệ tinh thần hiếu học: Việc được lưu danh thiên cổ trên bia đá là đỉnh cao của sự vinh quang. Nó tạo ra động lực học tập mãnh liệt trong toàn xã hội (Hiền tài là nguyên khí quốc gia).\n2. Ràng buộc lòng trung thành: Việc khắc tên lên bia cũng đồng nghĩa với việc họ mang ơn sâu nặng của triều đình. Từ đó, họ sẽ một lòng tận tâm, tận lực phò tá nhà vua, không dám làm trái đạo lý của bậc nho sĩ." 
+            }
+        ];
+
+        // --- TRẠNG THÁI APP & THUẬT TOÁN ---
+
+        let state = {
+            view: 'home', // home, playing, essay, result
+            currentQuestion: 0,
+            score: 0,
+            answered: false,
+            selectedOption: null,
+            activeList: [],
+            isTF: false
+        };
+
+        // Thuật toán xáo trộn Fisher-Yates chống học vẹt
+        function shuffleArray(array) {
+            let shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function startQuiz(type) {
+            state.isTF = (type === 'tf');
+            state.activeList = shuffleArray(type === 'mcq' ? baseMcqs : baseTrueFalse);
+            state.currentQuestion = 0;
+            state.score = 0;
+            state.answered = false;
+            state.selectedOption = null;
+            state.view = 'playing';
+            render();
+        }
+
+        function handleAnswer(idx) {
+            if (state.answered) return;
+            state.selectedOption = idx;
+            state.answered = true;
+
+            const item = state.activeList[state.currentQuestion];
+            if (state.isTF) {
+                if (idx === item.isTrue) state.score++;
+            } else {
+                if (idx === item.correct) state.score++;
+            }
+            render();
+        }
+
+        function nextQuestion() {
+            if (state.currentQuestion < state.activeList.length - 1) {
+                state.currentQuestion++;
+                state.answered = false;
+                state.selectedOption = null;
+            } else {
+                state.view = 'result';
+            }
+            render();
+        }
+
+        function goHome() { state.view = 'home'; render(); }
+        function goToEssay() { state.view = 'essay'; render(); }
+
+        // --- HÀM VẼ GIAO DIỆN (RENDER) ---
+        function render() {
+            const app = document.getElementById('app');
+            
+            // Vẽ Header
+            let headerHTML = `
+                <div class="bg-gradient-to-r from-blue-600 to-indigo-600 p-5 flex justify-between items-center shadow-md">
+                    <div class="font-bold text-xl flex items-center gap-2"><i class="fa-solid fa-crosshairs"></i> VƯỢT ẢI LỊCH SỬ HK2</div>
+                    ${state.view === 'playing' ? `<div class="bg-black/30 px-3 py-1 rounded-full font-mono font-bold tracking-widest text-sm flex items-center gap-2"><i class="fa-solid fa-shuffle text-blue-300"></i> SCORE: ${state.score}/${state.activeList.length}</div>` : ''}
+                </div>
+            `;
+
+            let contentHTML = '';
+
+            // Vẽ Menu Chính
+            if (state.view === 'home') {
+                contentHTML = `
+                <div class="p-8 space-y-6 text-center fade-in">
+                    <h2 class="text-2xl font-black text-white mb-2">Chào mừng các sĩ tử!</h2>
+                    <p class="text-slate-400 text-sm">Chỉ cần một trình duyệt là đủ cày nát đề cương. Chọn ngay một ải để luyện tập!</p>
+                    
+                    <div class="grid grid-cols-1 gap-4 mt-8">
+                        <button onclick="startQuiz('mcq')" class="p-4 bg-slate-700 hover:bg-blue-600 rounded-xl border border-slate-600 hover:border-blue-500 transition-all flex items-center gap-4 group cursor-pointer text-left w-full">
+                            <div class="bg-blue-500/20 p-3 rounded-lg text-blue-400 group-hover:text-white"><i class="fa-solid fa-book-open text-2xl"></i></div>
+                            <div><p class="font-bold text-lg text-white">Trắc Nghiệm Tổng Hợp</p><p class="text-xs text-slate-400">Random trộn đề siêu tốc</p></div>
+                        </button>
+                        
+                        <button onclick="startQuiz('tf')" class="p-4 bg-slate-700 hover:bg-emerald-600 rounded-xl border border-slate-600 hover:border-emerald-500 transition-all flex items-center gap-4 group cursor-pointer text-left w-full">
+                            <div class="bg-emerald-500/20 p-3 rounded-lg text-emerald-400 group-hover:text-white"><i class="fa-solid fa-scale-balanced text-2xl"></i></div>
+                            <div><p class="font-bold text-lg text-white">Đấu Trường Đúng/Sai</p><p class="text-xs text-slate-400">Bẫy phân tích logic, đọc kỹ đề</p></div>
+                        </button>
+
+                        <button onclick="goToEssay()" class="p-4 bg-slate-700 hover:bg-orange-600 rounded-xl border border-slate-600 hover:border-orange-500 transition-all flex items-center gap-4 group cursor-pointer text-left w-full">
+                            <div class="bg-orange-500/20 p-3 rounded-lg text-orange-400 group-hover:text-white"><i class="fa-solid fa-brain text-2xl"></i></div>
+                            <div><p class="font-bold text-lg text-white">Tư Duy Lịch Sử (Tự luận)</p><p class="text-xs text-slate-400">Liên hệ thực tế, bài học kinh nghiệm</p></div>
+                        </button>
+                    </div>
+                </div>
+                `;
+            } 
+            // Vẽ Trắc nghiệm / Đúng sai
+            else if (state.view === 'playing') {
+                const item = state.activeList[state.currentQuestion];
+                let optionsHTML = '';
+
+                if (!state.isTF) {
+                    optionsHTML = item.options.map((opt, idx) => {
+                        const isCorrect = idx === item.correct;
+                        const isSelected = idx === state.selectedOption;
+                        let btnClass = "border-slate-600 bg-slate-700/50 hover:bg-slate-700 hover:border-blue-400 cursor-pointer text-white";
+                        
+                        if (state.answered) {
+                            if (isCorrect) btnClass = "border-emerald-500 bg-emerald-500/20 text-emerald-300";
+                            else if (isSelected) btnClass = "border-rose-500 bg-rose-500/20 text-rose-300";
+                            else btnClass = "border-slate-700 opacity-40 cursor-not-allowed text-white";
+                        }
+                        
+                        return `<button ${state.answered ? 'disabled' : ''} onclick="handleAnswer(${idx})" class="w-full text-left p-4 rounded-xl border-2 transition-all font-medium ${btnClass}">${opt}</button>`;
+                    }).join('');
+                } else {
+                    let tClass = "border-slate-600 hover:border-emerald-500 bg-slate-700 text-white cursor-pointer";
+                    let fClass = "border-slate-600 hover:border-rose-500 bg-slate-700 text-white cursor-pointer";
+                    
+                    if (state.answered) {
+                        if (state.selectedOption === true) {
+                            tClass = item.isTrue ? "border-emerald-500 bg-emerald-500/20 text-emerald-400" : "border-rose-500 bg-rose-500/20 text-rose-400";
+                            fClass = "border-slate-700 opacity-40 cursor-not-allowed text-white";
+                        } else if (state.selectedOption === false) {
+                            fClass = !item.isTrue ? "border-emerald-500 bg-emerald-500/20 text-emerald-400" : "border-rose-500 bg-rose-500/20 text-rose-400";
+                            tClass = "border-slate-700 opacity-40 cursor-not-allowed text-white";
+                        } else {
+                            if(item.isTrue) tClass = "border-emerald-500 bg-emerald-500/20 text-emerald-400";
+                            if(!item.isTrue) fClass = "border-emerald-500 bg-emerald-500/20 text-emerald-400";
+                        }
+                    }
+
+                    optionsHTML = `
+                        <div class="grid grid-cols-2 gap-4">
+                            <button ${state.answered ? 'disabled' : ''} onclick="handleAnswer(true)" class="p-5 rounded-xl border-2 font-bold text-lg transition-all ${tClass}">ĐÚNG</button>
+                            <button ${state.answered ? 'disabled' : ''} onclick="handleAnswer(false)" class="p-5 rounded-xl border-2 font-bold text-lg transition-all ${fClass}">SAI</button>
+                        </div>
+                    `;
+                }
+
+                contentHTML = `
+                <div class="p-6 md:p-8 flex flex-col flex-1 fade-in">
+                    <div class="flex-1">
+                        <div class="text-blue-400 text-xs font-bold tracking-widest mb-3 uppercase">
+                            Câu ${state.currentQuestion + 1} / ${state.activeList.length}
+                        </div>
+                        <h3 class="text-lg md:text-xl font-bold text-white mb-6 leading-relaxed">
+                            ${item.q || item.text}
+                        </h3>
+                        <div class="grid grid-cols-1 gap-3">
+                            ${optionsHTML}
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 overflow-hidden transition-all duration-300 ${state.answered ? 'max-h-48 opacity-100' : 'max-h-0 opacity-0'}">
+                        <div class="p-4 bg-blue-900/40 border border-blue-800/50 rounded-xl text-blue-200 text-sm mb-4 leading-relaxed">
+                            💡 <strong>Giải mã:</strong> ${item.exp}
+                        </div>
+                        <button onclick="nextQuestion()" class="w-full py-4 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-lg shadow-blue-900/50">
+                            ${state.currentQuestion < state.activeList.length - 1 ? "CÂU TIẾP THEO" : "XEM KẾT QUẢ"} <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+                `;
+            }
+            // Vẽ Tự luận
+            else if (state.view === 'essay') {
+                const listHTML = essayQuestions.map((eq, i) => `
+                    <details class="group bg-slate-700/50 border border-slate-600 rounded-xl overflow-hidden cursor-pointer mb-4">
+                        <summary class="p-4 font-bold text-orange-400 list-none flex justify-between items-start hover:bg-slate-700 transition">
+                            <span class="pr-4 text-justify leading-relaxed">${eq.q}</span>
+                            <i class="fa-solid fa-chevron-right group-open:rotate-90 transition-transform shrink-0 mt-1"></i>
+                        </summary>
+                        <div class="p-5 text-slate-200 text-sm md:text-base border-t border-slate-600 whitespace-pre-line bg-slate-800/80 leading-relaxed cursor-text text-justify font-medium">
+                            ${eq.ans}
+                        </div>
+                    </details>
+                `).join('');
+
+                contentHTML = `
+                <div class="p-6 md:p-8 fade-in">
+                    <h2 class="text-xl font-bold text-white mb-2 border-b border-slate-700 pb-4"><i class="fa-solid fa-lightbulb text-yellow-400 mr-2"></i> Bài Tập Nhận Thức Lịch Sử</h2>
+                    <p class="text-slate-400 text-sm mb-6">Đọc kĩ bối cảnh sự kiện -> Tự tư duy trả lời -> Nhấn vào thẻ để đối chiếu đáp án.</p>
+                    <div class="max-h-[60vh] overflow-y-auto pr-2">
+                        ${listHTML}
+                    </div>
+                    <button onclick="goHome()" class="w-full mt-6 py-3 bg-slate-700 hover:bg-slate-600 text-white rounded-xl font-bold transition cursor-pointer">Quay Lại Menu</button>
+                </div>
+                `;
+            }
+            // Vẽ Kết Quả
+            else if (state.view === 'result') {
+                const ratio = state.score / state.activeList.length;
+                let msg = "";
+                let iconColor = ratio > 0.7 ? "text-yellow-400" : "text-slate-400";
+                
+                if (ratio === 1) msg = "10 điểm tuyệt đối! Tư duy lịch sử của bạn cực kì sắc bén, vào phòng thi cứ thế mà phát huy nhé!";
+                else if (ratio >= 0.7) msg = "Kiến thức khá vững rồi! Nhưng thi tự luận cần hiểu sâu, hãy qua mục 'Tư Duy Lịch Sử' rèn thêm nhé.";
+                else msg = "Sai hơi nhiều rồi nhé! Xoay vòng Random làm lại ngay cho nóng để ghim kiến thức vào đầu.";
+
+                contentHTML = `
+                <div class="p-10 text-center fade-in">
+                    <i class="fa-solid fa-medal text-7xl ${iconColor} mx-auto mb-4"></i>
+                    <h2 class="text-3xl font-black text-white mb-2">ĐÃ NỘP BÀI!</h2>
+                    <div class="text-5xl font-black text-blue-500 my-6">${state.score} / ${state.activeList.length}</div>
+                    <p class="text-slate-400 mb-8 leading-relaxed">${msg}</p>
+                    
+                    <div class="flex gap-3">
+                        <button onclick="goHome()" class="flex-1 py-3 bg-slate-700 hover:bg-slate-600 text-white rounded-xl font-bold transition cursor-pointer">MENU</button>
+                        <button onclick="startQuiz('${state.isTF ? 'tf' : 'mcq'}')" class="flex-1 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold flex items-center justify-center gap-2 transition cursor-pointer"><i class="fa-solid fa-rotate-right"></i> CHƠI LẠI</button>
+                    </div>
+                </div>
+                `;
+            }
+
+            app.innerHTML = headerHTML + contentHTML;
+        }
+
+        // Khởi động app lần đầu
+        render();
+    </script>
+</body>
+</html>
